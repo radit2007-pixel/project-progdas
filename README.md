@@ -45,7 +45,7 @@ public:
     }
 };
 
-// ================= KELAS MOTOR ==================
+
 class Motor {
 public:
     int id;
