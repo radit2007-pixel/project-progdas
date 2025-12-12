@@ -4,12 +4,11 @@
 #include <string>
 #include <limits>
 #include <algorithm>
-#include <iomanip> // Untuk setw (kerapian tabel)
-#include <map>     // Untuk pengelompokan bulan
-
+#include <iomanip> 
+#include <map>     
 using namespace std;
 
-// ================= KELAS ADMIN (LOGIN) ==================
+
 class Admin {
 private:
     string username;
@@ -76,7 +75,7 @@ public:
     }
 };
 
-// ================= KELAS PENYEWA ==================
+
 class Penyewa {
 public:
     int id;
@@ -94,7 +93,7 @@ public:
     }
 };
 
-// ================= KELAS TRANSAKSI (RIWAYAT) ==================
+
 class Transaksi {
 public:
     int idTransaksi;
@@ -103,7 +102,7 @@ public:
     string tanggal;
     int lamaSewa;
     long long totalBiaya;
-    bool isSelesai; // false = sedang jalan, true = sudah kembali
+    bool isSelesai; 
 
     Transaksi(int idT, int idM, int idP, string tgl, int lama, long long biaya, bool selesai = false)
         : idTransaksi(idT), idMotor(idM), idPenyewa(idP), tanggal(tgl), lamaSewa(lama), totalBiaya(biaya), isSelesai(selesai) {}
@@ -118,7 +117,6 @@ public:
     }
 };
 
-// ================= KELAS RENTAL SYSTEM ==================
 class RentalSystem {
 private:
     vector<Motor> listMotor;
@@ -164,7 +162,7 @@ private:
 public:
     RentalSystem() {}
 
-    // --- UTILITY ---
+    
     void clearScreen() {
         #ifdef _WIN32
             system("cls");
@@ -175,13 +173,10 @@ public:
 
     void pauseScreen() {
         cout << "\nTekan Enter untuk melanjutkan...";
-        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // clears buffer if any
+        cin.ignore(numeric_limits<streamsize>::max(), '\n'); 
         cin.get();
     }
 
-    // ==========================================
-    // BAGIAN 1: CRUD MOTOR
-    // ==========================================
     void tambahMotor() {
         int id = inputAngka("ID Motor: ");
         if (isMotorIdExist(id)) { cout << "ID sudah ada!\n"; return; }
@@ -299,9 +294,7 @@ public:
         } while(pil != 0);
     }
 
-    // ==========================================
-    // BAGIAN 2: CRUD PENYEWA
-    // ==========================================
+   
     int tambahPenyewaInline() {
         cout << "\n--- INPUT DATA PENYEWA BARU ---\n";
         int id = inputAngka("ID Penyewa Baru: ");
@@ -405,9 +398,7 @@ public:
         } while(pil != 0);
     }
 
-    // ==========================================
-    // BAGIAN 3: TRANSAKSI & RIWAYAT
-    // ==========================================
+    
     void sewaMotor() {
         cout << "\n--- PILIH MOTOR ---\n";
         tampilkanMotorTersedia();
@@ -415,7 +406,7 @@ public:
         for(auto &m : listMotor) if(m.tersedia) adaMotor = true;
         if(!adaMotor) return;
 
-        // --- Pilih Penyewa ---
+        
         int idPenyewa = -1;
         string namaPenyewa = "";
         cout << "\n1. Penyewa Baru\n2. Penyewa Lama\n0. Batal\n";
@@ -436,7 +427,7 @@ public:
             if(!ketemu) { cout << "ID tidak ditemukan.\n"; return; }
         } else return;
 
-        // --- Proses Transaksi ---
+       
         int idM = inputAngka("\nID Motor yang disewa: ");
         for (auto &m : listMotor) {
             if (m.id == idM) {
@@ -450,12 +441,12 @@ public:
 
                 long long totalBiaya = (long long)m.harga * hari;
 
-                // Update Motor
+               
                 m.tersedia = false;
                 m.id_penyewa = idPenyewa;
                 m.lama_sewa = hari;
 
-                // Catat Transaksi
+                
                 int idTrx = getNextIdTransaksi();
                 listTransaksi.push_back(Transaksi(idTrx, idM, idPenyewa, tgl, hari, totalBiaya, false));
 
@@ -549,7 +540,7 @@ public:
         if (opsi == 1) resetRiwayat();
     }
 
-    // ============ FITUR BARU: LAPORAN BULANAN ============
+   
     void tampilkanLaporanBulanan() {
         if (listTransaksi.empty()) {
             cout << "Belum ada riwayat transaksi untuk dihitung.\n";
@@ -560,12 +551,12 @@ public:
 
         for (const auto& t : listTransaksi) {
             string tgl = t.tanggal;
-            // Format: DD-MM-YYYY. Cari tanda '-' pertama.
+           
             size_t posisiDash = tgl.find('-');
             
             string periode;
             if (posisiDash != string::npos) {
-                // Ambil string setelah dash pertama (MM-YYYY)
+              
                 periode = tgl.substr(posisiDash + 1);
             } else {
                 periode = "Format Salah";
@@ -589,9 +580,7 @@ public:
         cout << left << setw(20) << "GRAND TOTAL:" << "Rp " << totalKeseluruhan << endl;
     }
 
-    // ==========================================
-    // BAGIAN 4: FILE HANDLING
-    // ==========================================
+   
     void saveFile() {
         ofstream fMotor("motor_data.txt");
         if(fMotor.is_open()){
@@ -654,7 +643,7 @@ public:
     }
 };
 
-// ================= MAIN PROGRAM ==================
+
 int main() {
     RentalSystem app;
     app.loadFile(); 
